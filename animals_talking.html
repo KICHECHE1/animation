@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animals Talking Animation</title>
+    <style>
+        body {
+            background: #e0f7fa;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+        
+        .scene {
+            display: flex;
+            align-items: flex-end;
+            gap: 80px;
+            margin-bottom: 40px;
+        }
+        
+        .animal {
+            position: relative;
+            width: 120px;
+            height: 160px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        /* Cat */
+        
+        .cat {
+            background: #ffd180;
+            border-radius: 60px 60px 80px 80px;
+            width: 100px;
+            height: 120px;
+            position: relative;
+            margin-bottom: 10px;
+        }
+        
+        .cat-ear {
+            position: absolute;
+            width: 30px;
+            height: 40px;
+            background: #ffd180;
+            top: -30px;
+            border-radius: 50% 50% 0 0;
+        }
+        
+        .cat-ear.left {
+            left: 0;
+            transform: rotate(-20deg);
+        }
+        
+        .cat-ear.right {
+            right: 0;
+            transform: rotate(20deg);
+        }
+        
+        .cat-eye {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #333;
+            border-radius: 50%;
+            top: 40px;
+        }
+        
+        .cat-eye.left {
+            left: 30px;
+        }
+        
+        .cat-eye.right {
+            right: 30px;
+        }
+        
+        .cat-mouth {
+            position: absolute;
+            width: 20px;
+            height: 10px;
+            border-bottom: 2px solid #333;
+            border-radius: 0 0 20px 20px;
+            left: 40px;
+            top: 70px;
+        }
+        /* Talking animation */
+        
+        .cat.talking,
+        .dog.talking {
+            animation: bounce 0.5s;
+        }
+        
+        @keyframes bounce {
+            0% {
+                transform: translateY(0);
+            }
+            20% {
+                transform: translateY(-18px) scale(1.05);
+            }
+            40% {
+                transform: translateY(0);
+            }
+            60% {
+                transform: translateY(-10px) scale(1.03);
+            }
+            100% {
+                transform: translateY(0);
+            }
+        }
+        /* Dog */
+        
+        .dog {
+            background: #bdbdbd;
+            border-radius: 60px 60px 80px 80px;
+            width: 100px;
+            height: 120px;
+            position: relative;
+            margin-bottom: 10px;
+        }
+        
+        .dog-ear {
+            position: absolute;
+            width: 30px;
+            height: 40px;
+            background: #8d6e63;
+            top: -25px;
+            border-radius: 50% 50% 0 0;
+        }
+        
+        .dog-ear.left {
+            left: -10px;
+            transform: rotate(-30deg);
+        }
+        
+        .dog-ear.right {
+            right: -10px;
+            transform: rotate(30deg);
+        }
+        
+        .dog-eye {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #222;
+            border-radius: 50%;
+            top: 40px;
+        }
+        
+        .dog-eye.left {
+            left: 30px;
+        }
+        
+        .dog-eye.right {
+            right: 30px;
+        }
+        
+        .dog-mouth {
+            position: absolute;
+            width: 20px;
+            height: 10px;
+            border-bottom: 2px solid #222;
+            border-radius: 0 0 20px 20px;
+            left: 40px;
+            top: 70px;
+        }
+        /* Speech bubble */
+        
+        .bubble {
+            position: absolute;
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff;
+            border-radius: 20px;
+            padding: 12px 20px;
+            min-width: 80px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            font-size: 1.1em;
+            opacity: 0;
+            transition: opacity 0.4s;
+            pointer-events: none;
+        }
+        
+        .bubble.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        .bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 10px 10px 0 10px;
+            border-style: solid;
+            border-color: #fff transparent transparent transparent;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="scene">
+        <div class="animal" id="cat">
+            <div class="cat">
+                <div class="cat-ear left"></div>
+                <div class="cat-ear right"></div>
+                <div class="cat-eye left"></div>
+                <div class="cat-eye right"></div>
+                <div class="cat-mouth"></div>
+            </div>
+            <div class="bubble" id="cat-bubble"></div>
+        </div>
+        <div class="animal" id="dog">
+            <div class="dog">
+                <div class="dog-ear left"></div>
+                <div class="dog-ear right"></div>
+                <div class="dog-eye left"></div>
+                <div class="dog-eye right"></div>
+                <div class="dog-mouth"></div>
+            </div>
+            <div class="bubble" id="dog-bubble"></div>
+        </div>
+    </div>
+    <!-- Sound effects -->
+    <audio id="meow-sound" src="https://cdn.pixabay.com/audio/2022/07/26/audio_124bfae7e2.mp3" preload="auto"></audio>
+    <audio id="woof-sound" src="https://cdn.pixabay.com/audio/2022/03/15/audio_115b9b6e3b.mp3" preload="auto"></audio>
+    <script>
+        const catBubble = document.getElementById('cat-bubble');
+        const dogBubble = document.getElementById('dog-bubble');
+        const catDiv = document.querySelector('#cat .cat');
+        const dogDiv = document.querySelector('#dog .dog');
+        const meowSound = document.getElementById('meow-sound');
+        const woofSound = document.getElementById('woof-sound');
+        const dialog = [{
+            who: 'cat',
+            text: 'Meow! Hello, Dog!'
+        }, {
+            who: 'dog',
+            text: 'Woof! Hi, Cat!'
+        }, {
+            who: 'cat',
+            text: 'How are you today?'
+        }, {
+            who: 'dog',
+            text: 'I am great! Want to play?'
+        }, {
+            who: 'cat',
+            text: 'Yes! Let’s chase the ball!'
+        }, {
+            who: 'dog',
+            text: 'Yay! Let’s go!'
+        }];
+        let idx = 0;
+
+        function animateAnimal(animalDiv) {
+            animalDiv.classList.remove('talking');
+            // Force reflow for restart animation
+            void animalDiv.offsetWidth;
+            animalDiv.classList.add('talking');
+        }
+
+        function speak(text, voiceName) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Stop any current speech
+                const utter = new SpeechSynthesisUtterance(text);
+                if (voiceName) {
+                    const voices = window.speechSynthesis.getVoices();
+                    const match = voices.find(v => v.name.includes(voiceName));
+                    if (match) utter.voice = match;
+                }
+                utter.rate = 1.05;
+                window.speechSynthesis.speak(utter);
+            }
+        }
+
+        function showDialog() {
+            catBubble.classList.remove('active');
+            dogBubble.classList.remove('active');
+            catDiv.classList.remove('talking');
+            dogDiv.classList.remove('talking');
+            if (idx >= dialog.length) idx = 0;
+            const line = dialog[idx];
+            if (line.who === 'cat') {
+                catBubble.textContent = line.text;
+                catBubble.classList.add('active');
+                animateAnimal(catDiv);
+                meowSound.currentTime = 0;
+                meowSound.play();
+                speak(line.text, 'female');
+            } else {
+                dogBubble.textContent = line.text;
+                dogBubble.classList.add('active');
+                animateAnimal(dogDiv);
+                woofSound.currentTime = 0;
+                woofSound.play();
+                speak(line.text, 'male');
+            }
+            idx++;
+        }
+        // On some browsers, voices may not be loaded immediately
+        if ('speechSynthesis' in window && typeof speechSynthesis.onvoiceschanged !== 'undefined') {
+            speechSynthesis.onvoiceschanged = function() {
+                showDialog();
+            };
+        } else {
+            showDialog();
+        }
+        setInterval(showDialog, 2000);
+    </script>
+</body>
+
+</html>
